@@ -28,7 +28,7 @@ class LogViewer(Widget):
     LogViewer #log-toolbar {
         height: 1;
         dock: top;
-        background: $surface-darken-1;
+        background: $panel;
         padding: 0 1;
     }
 

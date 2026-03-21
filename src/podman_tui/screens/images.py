@@ -37,10 +37,6 @@ class ImagesScreen(Widget):
     }
 
     ImagesScreen #image-hints {
-        height: 1;
-        dock: bottom;
-        padding: 0 1;
-        color: $text-muted;
     }
     """
 
@@ -57,7 +53,7 @@ class ImagesScreen(Widget):
             empty_message="No images found. Press D to pull one.",
             id="image-table",
         )
-        yield Label("D=Pull  F4=Inspect  F8=Remove", id="image-hints")
+        yield Label("D=Pull  F4=Inspect  F8=Remove", id="image-hints", classes="hints-bar")
 
     async def on_mount(self) -> None:
         await self.refresh_data()

@@ -36,10 +36,6 @@ class VolumesScreen(Widget):
     }
 
     VolumesScreen #volume-hints {
-        height: 1;
-        dock: bottom;
-        padding: 0 1;
-        color: $text-muted;
     }
     """
 
@@ -56,7 +52,7 @@ class VolumesScreen(Widget):
             empty_message="No volumes found. Press F7 to create one.",
             id="volume-table",
         )
-        yield Label("F4=Inspect  F7=Create  F8=Remove", id="volume-hints")
+        yield Label("F4=Inspect  F7=Create  F8=Remove", id="volume-hints", classes="hints-bar")
 
     async def on_mount(self) -> None:
         await self.refresh_data()

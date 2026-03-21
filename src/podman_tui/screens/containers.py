@@ -38,10 +38,6 @@ class ContainersScreen(Widget):
     }
 
     ContainersScreen #container-hints {
-        height: 1;
-        dock: bottom;
-        padding: 0 1;
-        color: $text-muted;
     }
     """
 
@@ -70,6 +66,7 @@ class ContainersScreen(Widget):
             "S=Start T=Stop R=Restart P=Pause U=Unpause "
             "L=Logs X=Exec I=Stats F4=Inspect F7=Create F8=Remove",
             id="container-hints",
+            classes="hints-bar",
         )
 
     async def on_mount(self) -> None:

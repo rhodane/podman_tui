@@ -37,10 +37,6 @@ class NetworksScreen(Widget):
     }
 
     NetworksScreen #network-hints {
-        height: 1;
-        dock: bottom;
-        padding: 0 1;
-        color: $text-muted;
     }
     """
 
@@ -57,7 +53,7 @@ class NetworksScreen(Widget):
             empty_message="No networks found. Press F7 to create one.",
             id="network-table",
         )
-        yield Label("F4=Inspect  F7=Create  F8=Remove", id="network-hints")
+        yield Label("F4=Inspect  F7=Create  F8=Remove", id="network-hints", classes="hints-bar")
 
     async def on_mount(self) -> None:
         await self.refresh_data()

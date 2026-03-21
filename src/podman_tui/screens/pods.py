@@ -37,10 +37,6 @@ class PodsScreen(Widget):
     }
 
     PodsScreen #pod-hints {
-        height: 1;
-        dock: bottom;
-        padding: 0 1;
-        color: $text-muted;
     }
     """
 
@@ -63,6 +59,7 @@ class PodsScreen(Widget):
         yield Label(
             "S=Start  T=Stop  R=Restart  F4=Inspect  F7=Create  F8=Remove",
             id="pod-hints",
+            classes="hints-bar",
         )
 
     async def on_mount(self) -> None:

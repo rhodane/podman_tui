@@ -41,8 +41,9 @@ class BottomPanel(Widget):
 
     BottomPanel #panel-header {
         height: 1;
-        background: $accent;
+        background: $panel;
         color: $text;
+        text-style: bold;
         padding: 0 2;
     }
 

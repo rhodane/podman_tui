@@ -79,7 +79,7 @@ class StatsBar(Widget):
     DEFAULT_CSS = """
     StatsBar {
         height: 3;
-        background: $surface-darken-1;
+        background: $panel;
         border-top: solid $border;
         padding: 0 1;
     }

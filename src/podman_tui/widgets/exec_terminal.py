@@ -34,7 +34,7 @@ class ExecTerminal(Widget):
     ExecTerminal #exec-toolbar {
         height: 1;
         dock: top;
-        background: $surface-darken-1;
+        background: $panel;
         padding: 0 1;
     }
 
@@ -45,7 +45,7 @@ class ExecTerminal(Widget):
     ExecTerminal #exec-input-bar {
         height: 1;
         dock: bottom;
-        background: $surface-darken-2;
+        background: $panel;
     }
 
     ExecTerminal #exec-input-bar Input {
