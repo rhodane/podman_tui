@@ -30,10 +30,15 @@ class ConnectionConfig:
 
     @property
     def base_url(self) -> str:
-        """HTTP base URL for the Unix socket connection."""
+        """HTTP base URL for the Unix socket connection.
+
+        With httpx UDS transport, the hostname is ignored (traffic goes through
+        the socket), but we still need a valid http:// URL. The API version
+        prefix is included in the path.
+        """
         if self.runtime == RuntimeType.PODMAN:
-            return "http+unix:///v5.0.0"
-        return "http+unix:///v1.47"
+            return "http://localhost/v5.0.0"
+        return "http://localhost/v1.47"
 
 
 @dataclass

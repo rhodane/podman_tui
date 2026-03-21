@@ -130,11 +130,10 @@ class PodmanBackend(RuntimeBackend):
                         if isinstance(c.get("Networks"), dict)
                         else []
                     ),
-                    command=(
-                        c.get("Command", [])
-                        if isinstance(c.get("Command"), list)
-                        else [c.get("Command", "")]
-                    ),
+                    command=[
+                        str(x) for x in (c.get("Command") or [])
+                        if x is not None
+                    ],
                     pid=c.get("Pid", 0),
                     pod_id=c.get("Pod", ""),
                 )
