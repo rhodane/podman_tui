@@ -70,6 +70,7 @@ class Sidebar(Widget):
         ("Volumes", "volumes"),
         ("Networks", "networks"),
         ("Pods", "pods"),
+        ("System", "system"),
     ]
 
     def compose(self) -> ComposeResult:

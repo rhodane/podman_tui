@@ -17,6 +17,7 @@ from podman_tui.screens.containers import ContainersScreen
 from podman_tui.screens.images import ImagesScreen
 from podman_tui.screens.networks import NetworksScreen
 from podman_tui.screens.pods import PodsScreen
+from podman_tui.screens.system import SystemScreen
 from podman_tui.screens.volumes import VolumesScreen
 from podman_tui.widgets.bottom_panel import BottomPanel
 from podman_tui.widgets.sidebar import Sidebar
@@ -160,8 +161,9 @@ class PodmanTUI(App[None]):
         panel.toggle_fullscreen()
 
     def action_help(self) -> None:
-        # Will be implemented with a help screen
-        self.notify("Help screen coming soon", severity="information")
+        from podman_tui.screens.help import HelpScreen
+
+        self.push_screen(HelpScreen())
 
     def action_cycle_focus(self) -> None:
         self.focus_next()
@@ -181,6 +183,7 @@ class PodmanTUI(App[None]):
             "volumes": VolumesScreen,
             "networks": NetworksScreen,
             "pods": PodsScreen,
+            "system": SystemScreen,
         }
         target_cls = screen_map.get(section)
         if target_cls is None:
