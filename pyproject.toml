@@ -1,0 +1,45 @@
+[project]
+name = "podman-tui"
+version = "0.1.0"
+description = "Terminal UI for managing Podman and Docker containers"
+authors = [
+    {name = "Trey Childs", email = "trey.childs@purpleangel.net"}
+]
+readme = "README.md"
+requires-python = ">=3.14,<4.0"
+dependencies = [
+    "textual>=3.0",
+    "httpx[http2]>=0.28",
+    "pydantic>=2.0",
+    "click>=8.0",
+]
+
+[project.scripts]
+podman-tui = "podman_tui.__main__:main"
+
+[tool.poetry.group.dev.dependencies]
+pytest = ">=8.0"
+pytest-asyncio = ">=0.25"
+textual-dev = ">=1.0"
+ruff = ">=0.9"
+mypy = ">=1.0"
+
+[build-system]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"
+
+[tool.ruff]
+target-version = "py314"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "W", "UP", "B", "SIM", "RUF"]
+ignore = ["RUF012"]  # Textual uses mutable class attributes (BINDINGS, etc.)
+
+[tool.mypy]
+python_version = "3.14"
+strict = true
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]

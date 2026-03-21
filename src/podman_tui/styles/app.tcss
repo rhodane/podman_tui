@@ -1,0 +1,46 @@
+/* podman-tui main application styles */
+
+Screen {
+    background: $background;
+}
+
+#main-layout {
+    height: 1fr;
+}
+
+/* Sidebar */
+Sidebar {
+    width: 24;
+    dock: left;
+    background: $surface;
+    border-right: thick $border;
+}
+
+/* Content area fills remaining space */
+#content-area {
+    width: 1fr;
+    height: 1fr;
+    padding: 0 1;
+}
+
+/* Status coloring for container states */
+.state-running {
+    color: $success;
+}
+
+.state-exited {
+    color: $error;
+}
+
+.state-paused {
+    color: $warning;
+}
+
+.state-created {
+    color: $text-muted;
+}
+
+/* Footer keybinding hints */
+Footer {
+    background: $accent;
+}
