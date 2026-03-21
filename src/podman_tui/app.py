@@ -168,11 +168,11 @@ class PodmanTUI(App[None]):
 
     # ── Sidebar Navigation ──────────────────────────────────────
 
-    def on_sidebar_section_selected(self, message: Sidebar.SectionSelected) -> None:
+    async def on_sidebar_section_selected(self, message: Sidebar.SectionSelected) -> None:
         """Handle sidebar navigation."""
-        self.switch_content(message.section)
+        await self.switch_content(message.section)
 
-    def switch_content(self, section: str) -> None:
+    async def switch_content(self, section: str) -> None:
         """Switch the main content area to a different resource screen."""
         content_area = self.query_one("#content-area")
         screen_map: dict[str, type] = {
@@ -188,5 +188,5 @@ class PodmanTUI(App[None]):
         if type(content_area) is target_cls:
             return
         new_screen = target_cls(id="content-area")
-        content_area.remove()
-        self.query_one("#main-layout").mount(new_screen)
+        await content_area.remove()
+        await self.query_one("#main-layout").mount(new_screen)
