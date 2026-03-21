@@ -78,7 +78,7 @@ class ContainersScreen(Widget):
     async def refresh_data(self) -> None:
         """Fetch containers from the backend and populate the table."""
         app = self.app
-        if not hasattr(app, "backend"):
+        if not getattr(app, "backend_ready", False):
             return
         try:
             containers = await app.backend.list_containers(all=True)  # type: ignore[attr-defined]

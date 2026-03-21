@@ -64,7 +64,7 @@ class NetworksScreen(Widget):
 
     async def refresh_data(self) -> None:
         app = self.app
-        if not hasattr(app, "backend"):
+        if not getattr(app, "backend_ready", False):
             return
         try:
             networks = await app.backend.list_networks()  # type: ignore[attr-defined]

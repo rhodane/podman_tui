@@ -70,7 +70,7 @@ class PodsScreen(Widget):
 
     async def refresh_data(self) -> None:
         app = self.app
-        if not hasattr(app, "backend"):
+        if not getattr(app, "backend_ready", False):
             return
         try:
             pods = await app.backend.list_pods()  # type: ignore[attr-defined]

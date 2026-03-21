@@ -64,7 +64,7 @@ class ImagesScreen(Widget):
 
     async def refresh_data(self) -> None:
         app = self.app
-        if not hasattr(app, "backend"):
+        if not getattr(app, "backend_ready", False):
             return
         try:
             images = await app.backend.list_images()  # type: ignore[attr-defined]

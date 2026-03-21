@@ -47,6 +47,7 @@ class PodmanTUI(App[None]):
         self._connection: Connection | None = None
         self._backend: RuntimeBackend | None = None
         self._refresh_timer: object | None = None
+        self.backend_ready: bool = False
 
     @property
     def backend(self) -> RuntimeBackend:
@@ -85,7 +86,12 @@ class PodmanTUI(App[None]):
             await self._initialize_backend()
             # Ping to verify connection
             if self._connection and await self._connection.ping():
+                self.backend_ready = True
                 self.notify("Connected to " + self._connection.runtime_type.value)
+                # Refresh the initial content screen now that backend is ready
+                content = self.query_one("#content-area")
+                if hasattr(content, "refresh_data"):
+                    await content.refresh_data()  # type: ignore[attr-defined]
                 # Start auto-refresh timer
                 self._refresh_timer = self.set_interval(
                     self.app_config.refresh_interval,

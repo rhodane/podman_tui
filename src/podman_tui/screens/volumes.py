@@ -63,7 +63,7 @@ class VolumesScreen(Widget):
 
     async def refresh_data(self) -> None:
         app = self.app
-        if not hasattr(app, "backend"):
+        if not getattr(app, "backend_ready", False):
             return
         try:
             volumes = await app.backend.list_volumes()  # type: ignore[attr-defined]

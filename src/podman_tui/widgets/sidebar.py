@@ -86,7 +86,7 @@ class Sidebar(Widget):
     def on_mount(self) -> None:
         # Check if pods should be hidden (Docker runtime)
         app = self.app
-        if hasattr(app, "backend") and not app.backend.supports_pods:  # type: ignore[attr-defined]
+        if getattr(app, "backend_ready", False) and not app.backend.supports_pods:  # type: ignore[attr-defined]
             self._hide_pods()
 
     def _hide_pods(self) -> None:
