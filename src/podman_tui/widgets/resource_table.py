@@ -93,35 +93,61 @@ class ResourceTable(Widget):
         self._apply_filter()
 
     def _apply_filter(self) -> None:
-        """Re-render the table with the current filter applied."""
+        """Update the table in place, preserving selection and avoiding flash."""
         table = self.query_one(DataTable)
-        table.clear()
-        self._row_data.clear()
 
+        # Save current selection
+        saved_key = self.selected_row_key
+
+        # Build new visible row set
         query = self._filter_query.lower()
-        visible_count = 0
+        new_rows: dict[str, list[str]] = {}
+        new_row_data: dict[str, dict[str, Any]] = {}
 
         for row in self._all_rows:
             if query:
-                # Search across all visible column values
                 match = any(
                     query in str(row.get(col_key, "")).lower() for col_key, _ in self._columns
                 )
                 if not match:
                     continue
-
             row_key = str(row.get(self._key_field, ""))
             cells = [str(row.get(col_key, "")) for col_key, _ in self._columns]
-            table.add_row(*cells, key=row_key)
-            self._row_data[row_key] = row
-            visible_count += 1
+            new_rows[row_key] = cells
+            new_row_data[row_key] = row
+
+        old_keys = set(self._row_data.keys())
+        new_keys = set(new_rows.keys())
+
+        # Remove rows no longer present
+        for key in old_keys - new_keys:
+            table.remove_row(key)
+
+        # Update existing rows in place
+        for key in old_keys & new_keys:
+            for (col_key, _), cell_value in zip(self._columns, new_rows[key], strict=False):
+                table.update_cell(key, col_key, cell_value)
+
+        # Add new rows
+        for key in new_keys - old_keys:
+            table.add_row(*new_rows[key], key=key)
+
+        self._row_data = new_row_data
+
+        # Restore selection
+        if saved_key and saved_key in new_keys:
+            try:
+                row_index = table.get_row_index(saved_key)
+                table.move_cursor(row=row_index)
+            except Exception:
+                pass
 
         self._update_empty_state()
 
         # Update search bar count
         try:
             search_bar = self.query_one("#resource-search-bar", SearchBar)
-            search_bar.update_count(visible_count, len(self._all_rows))
+            search_bar.update_count(len(new_rows), len(self._all_rows))
         except Exception:
             pass
 
@@ -163,11 +189,15 @@ class ResourceTable(Widget):
     @property
     def selected_row_key(self) -> str | None:
         table = self.query_one(DataTable)
-        if table.cursor_row is not None:
+        if table.row_count == 0:
+            return None
+        try:
             cursor = table.cursor_coordinate
             if cursor is not None:
                 key = table.coordinate_to_cell_key(cursor).row_key
                 return key.value
+        except Exception:
+            pass
         return None
 
     @property
