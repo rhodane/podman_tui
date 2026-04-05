@@ -3,16 +3,35 @@ name = "podman-tui"
 version = "0.1.0"
 description = "Terminal UI for managing Podman and Docker containers"
 authors = [
-    {name = "Trey Childs", email = "trey.childs@purpleangel.net"}
+    {name = "Beura Childs III", email = "trey.childs@purpleangel.net"}
 ]
+license = "GPL-3.0-or-later"
 readme = "README.md"
 requires-python = ">=3.14,<4.0"
+keywords = ["podman", "docker", "containers", "tui", "terminal"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Intended Audience :: System Administrators",
+    "License :: OSI Approved :: GNU General Public License v3 or later (GPLv3+)",
+    "Operating System :: POSIX :: Linux",
+    "Operating System :: MacOS",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: System :: Systems Administration",
+    "Topic :: Utilities",
+]
 dependencies = [
     "textual>=3.0",
     "httpx[http2]>=0.28",
     "pydantic>=2.0",
     "click>=8.0",
 ]
+
+[project.urls]
+Homepage = "https://gitlab.com/treychilds-public/podman_tui"
+Repository = "https://gitlab.com/treychilds-public/podman_tui"
+Issues = "https://gitlab.com/treychilds-public/podman_tui/-/issues"
 
 [project.scripts]
 podman-tui = "podman_tui.__main__:main"
@@ -23,6 +42,12 @@ pytest-asyncio = ">=0.25"
 textual-dev = ">=1.0"
 ruff = ">=0.9"
 mypy = ">=1.0"
+
+[tool.poetry.group.build]
+optional = true
+
+[tool.poetry.group.build.dependencies]
+pyinstaller = {version = ">=6.15", python = ">=3.14,<3.15"}
 
 [build-system]
 requires = ["poetry-core>=2.0.0,<3.0.0"]

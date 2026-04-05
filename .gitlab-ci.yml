@@ -1,0 +1,201 @@
+variables:
+  PIP_CACHE_DIR: "$CI_PROJECT_DIR/.pip-cache"
+
+stages:
+  - lint
+  - test
+  - build
+  - release
+
+# ---------------------------------------------------------------------------
+# Templates
+# ---------------------------------------------------------------------------
+
+.poetry-setup: &poetry-setup
+  before_script:
+    - pip install "poetry>=2.0,<3.0"
+    - poetry config virtualenvs.in-project true
+    - poetry install
+
+# ---------------------------------------------------------------------------
+# Lint
+# ---------------------------------------------------------------------------
+
+ruff:
+  stage: lint
+  image: python:3.14
+  <<: *poetry-setup
+  script:
+    - poetry run ruff check .
+    - poetry run ruff format --check .
+  cache:
+    key:
+      files: [poetry.lock]
+    paths:
+      - .pip-cache/
+      - .venv/
+
+mypy:
+  stage: lint
+  image: python:3.14
+  <<: *poetry-setup
+  script:
+    - poetry run mypy src/
+  cache:
+    key:
+      files: [poetry.lock]
+    paths:
+      - .pip-cache/
+      - .venv/
+
+# ---------------------------------------------------------------------------
+# Test
+# ---------------------------------------------------------------------------
+
+pytest:
+  stage: test
+  image: python:3.14
+  <<: *poetry-setup
+  script:
+    - poetry run pytest --tb=short -q --junitxml=report.xml
+  artifacts:
+    when: always
+    reports:
+      junit: report.xml
+  cache:
+    key:
+      files: [poetry.lock]
+    paths:
+      - .pip-cache/
+      - .venv/
+
+# ---------------------------------------------------------------------------
+# Build — binary artifacts
+# ---------------------------------------------------------------------------
+
+.build-binary:
+  stage: build
+  rules:
+    - if: $CI_COMMIT_TAG =~ /^v\d+\.\d+\.\d+/
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+  cache:
+    key:
+      files: [poetry.lock]
+    paths:
+      - .pip-cache/
+      - .venv/
+
+build-linux:
+  extends: .build-binary
+  image: python:3.14
+  before_script:
+    - pip install "poetry>=2.0,<3.0"
+    - poetry config virtualenvs.in-project true
+    - poetry install --with build
+  script:
+    - poetry run pyinstaller podman_tui.spec --clean --noconfirm
+    - mv dist/podman-tui dist/podman-tui-linux-x86_64
+  artifacts:
+    paths:
+      - dist/podman-tui-linux-x86_64
+    expire_in: 30 days
+
+build-macos-intel:
+  extends: .build-binary
+  tags: [macos, x86_64]
+  before_script:
+    - pip install "poetry>=2.0,<3.0"
+    - poetry config virtualenvs.in-project true
+    - poetry install --with build
+  script:
+    - poetry run pyinstaller podman_tui.spec --clean --noconfirm
+    - mv dist/podman-tui dist/podman-tui-macos-x86_64
+  artifacts:
+    paths:
+      - dist/podman-tui-macos-x86_64
+    expire_in: 30 days
+  allow_failure: true  # Requires self-hosted macOS x86_64 runner
+
+build-macos-arm:
+  extends: .build-binary
+  tags: [macos, arm64]
+  before_script:
+    - pip install "poetry>=2.0,<3.0"
+    - poetry config virtualenvs.in-project true
+    - poetry install --with build
+  script:
+    - poetry run pyinstaller podman_tui.spec --clean --noconfirm
+    - mv dist/podman-tui dist/podman-tui-macos-arm64
+  artifacts:
+    paths:
+      - dist/podman-tui-macos-arm64
+    expire_in: 30 days
+  allow_failure: true  # Requires self-hosted macOS ARM64 runner
+
+build-windows:
+  extends: .build-binary
+  tags: [windows]
+  before_script:
+    - pip install "poetry>=2.0,<3.0"
+    - poetry config virtualenvs.in-project true
+    - poetry install --with build
+  script:
+    - poetry run pyinstaller podman_tui.spec --clean --noconfirm
+    - move dist\podman-tui.exe dist\podman-tui-windows-x86_64.exe
+  artifacts:
+    paths:
+      - dist/podman-tui-windows-x86_64.exe
+    expire_in: 30 days
+  allow_failure: true  # Requires self-hosted Windows runner
+
+# ---------------------------------------------------------------------------
+# Release — GitLab release + PyPI
+# ---------------------------------------------------------------------------
+
+release:
+  stage: release
+  image: registry.gitlab.com/gitlab-org/release-cli:latest
+  rules:
+    - if: $CI_COMMIT_TAG =~ /^v\d+\.\d+\.\d+/
+  script:
+    - echo "Creating release for $CI_COMMIT_TAG"
+  release:
+    tag_name: $CI_COMMIT_TAG
+    name: "podman-tui $CI_COMMIT_TAG"
+    description: "Release $CI_COMMIT_TAG — see CHANGELOG for details."
+    assets:
+      links:
+        - name: "Linux x86_64"
+          url: "${CI_PROJECT_URL}/-/jobs/artifacts/${CI_COMMIT_TAG}/raw/dist/podman-tui-linux-x86_64?job=build-linux"
+        - name: "macOS x86_64"
+          url: "${CI_PROJECT_URL}/-/jobs/artifacts/${CI_COMMIT_TAG}/raw/dist/podman-tui-macos-x86_64?job=build-macos-intel"
+        - name: "macOS ARM64"
+          url: "${CI_PROJECT_URL}/-/jobs/artifacts/${CI_COMMIT_TAG}/raw/dist/podman-tui-macos-arm64?job=build-macos-arm"
+        - name: "Windows x86_64"
+          url: "${CI_PROJECT_URL}/-/jobs/artifacts/${CI_COMMIT_TAG}/raw/dist/podman-tui-windows-x86_64.exe?job=build-windows"
+  needs:
+    - job: build-linux
+      artifacts: true
+    - job: build-macos-intel
+      artifacts: true
+      optional: true
+    - job: build-macos-arm
+      artifacts: true
+      optional: true
+    - job: build-windows
+      artifacts: true
+      optional: true
+
+publish-pypi:
+  stage: release
+  image: python:3.14
+  rules:
+    - if: $CI_COMMIT_TAG =~ /^v\d+\.\d+\.\d+/
+  before_script:
+    - pip install "poetry>=2.0,<3.0"
+  script:
+    - poetry build
+    - poetry publish --username __token__ --password $PYPI_TOKEN
+  # Requires PYPI_TOKEN variable in GitLab CI/CD settings:
+  #   Settings > CI/CD > Variables > Add variable
+  #   Key: PYPI_TOKEN  |  Value: your PyPI API token  |  Masked: yes
