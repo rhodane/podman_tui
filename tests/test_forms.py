@@ -143,25 +143,27 @@ class TestContainerConfigFromForm:
         assert config.memory_limit is None
 
     def test_full(self):
-        config = container_config_from_form({
-            "image": "nginx:latest",
-            "name": "web",
-            "command": "/bin/bash -c 'echo hi'",
-            "entrypoint": "/docker-entrypoint.sh",
-            "ports": "8080:80, 443:443/tcp",
-            "env": "FOO=bar, DEBUG=1",
-            "labels": "app=web",
-            "mounts": "/src:/app, data:/var/data:ro",
-            "network": "my-network",
-            "hostname": "webhost",
-            "working_dir": "/app",
-            "user": "1000:1000",
-            "restart_policy": "always",
-            "cpu_limit": "1.5",
-            "memory_limit": "512m",
-            "privileged": "True",
-            "pod": "mypod",
-        })
+        config = container_config_from_form(
+            {
+                "image": "nginx:latest",
+                "name": "web",
+                "command": "/bin/bash -c 'echo hi'",
+                "entrypoint": "/docker-entrypoint.sh",
+                "ports": "8080:80, 443:443/tcp",
+                "env": "FOO=bar, DEBUG=1",
+                "labels": "app=web",
+                "mounts": "/src:/app, data:/var/data:ro",
+                "network": "my-network",
+                "hostname": "webhost",
+                "working_dir": "/app",
+                "user": "1000:1000",
+                "restart_policy": "always",
+                "cpu_limit": "1.5",
+                "memory_limit": "512m",
+                "privileged": "True",
+                "pod": "mypod",
+            }
+        )
         assert config.image == "nginx:latest"
         assert config.name == "web"
         assert config.command == ["/bin/bash", "-c", "echo hi"]
@@ -188,12 +190,14 @@ class TestVolumeConfigFromForm:
         assert config.driver == "local"
 
     def test_with_options(self):
-        config = volume_config_from_form({
-            "name": "mydata",
-            "driver": "local",
-            "labels": "env=prod",
-            "options": "type=tmpfs",
-        })
+        config = volume_config_from_form(
+            {
+                "name": "mydata",
+                "driver": "local",
+                "labels": "env=prod",
+                "options": "type=tmpfs",
+            }
+        )
         assert config.name == "mydata"
         assert config.labels == {"env": "prod"}
         assert config.options == {"type": "tmpfs"}
@@ -206,15 +210,17 @@ class TestNetworkConfigFromForm:
         assert config.driver == "bridge"
 
     def test_full(self):
-        config = network_config_from_form({
-            "name": "mynet",
-            "driver": "macvlan",
-            "subnet": "10.10.0.0/24",
-            "gateway": "10.10.0.1",
-            "labels": "env=prod",
-            "internal": "True",
-            "ipv6_enabled": "True",
-        })
+        config = network_config_from_form(
+            {
+                "name": "mynet",
+                "driver": "macvlan",
+                "subnet": "10.10.0.0/24",
+                "gateway": "10.10.0.1",
+                "labels": "env=prod",
+                "internal": "True",
+                "ipv6_enabled": "True",
+            }
+        )
         assert config.driver == "macvlan"
         assert config.subnet == "10.10.0.0/24"
         assert config.gateway == "10.10.0.1"
@@ -230,12 +236,14 @@ class TestPodConfigFromForm:
         assert config.dns == []
 
     def test_with_dns_and_ports(self):
-        config = pod_config_from_form({
-            "name": "mypod",
-            "ports": "8080:80",
-            "dns": "8.8.8.8, 1.1.1.1",
-            "hostname": "myhost",
-        })
+        config = pod_config_from_form(
+            {
+                "name": "mypod",
+                "ports": "8080:80",
+                "dns": "8.8.8.8, 1.1.1.1",
+                "hostname": "myhost",
+            }
+        )
         assert len(config.ports) == 1
         assert config.dns == ["8.8.8.8", "1.1.1.1"]
         assert config.hostname == "myhost"

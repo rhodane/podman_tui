@@ -92,7 +92,7 @@ class PodsScreen(Widget):
         table = self.query_one("#pod-table", ResourceTable)
         key = table.selected_row_key
         if key and key in table._row_data:
-            return table._row_data[key].get("_full_id", key)
+            return str(table._row_data[key].get("_full_id", key))
         return None
 
     async def action_start(self) -> None:
@@ -133,7 +133,7 @@ class PodsScreen(Widget):
         if not pod_id:
             return
 
-        def on_confirm(result: bool) -> None:
+        def on_confirm(result: bool | None) -> None:
             if result:
                 self.app.call_later(self._do_remove, pod_id)
 

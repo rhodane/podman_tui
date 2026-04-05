@@ -77,15 +77,11 @@ class ImagesScreen(Widget):
                     "id": img.short_id,
                     "repository": img.repository,
                     "tag": img.tag,
-                    "created": (
-                        img.created.strftime("%Y-%m-%d %H:%M") if img.created else ""
-                    ),
+                    "created": (img.created.strftime("%Y-%m-%d %H:%M") if img.created else ""),
                     "size": img.size_human,
                     "_full_id": img.id,
                     "_repo_tag": (
-                        f"{img.repository}:{img.tag}"
-                        if img.repository != "<none>"
-                        else ""
+                        f"{img.repository}:{img.tag}" if img.repository != "<none>" else ""
                     ),
                 }
                 for img in images
@@ -115,7 +111,7 @@ class ImagesScreen(Widget):
         if not image_id:
             return
 
-        def on_confirm(result: bool) -> None:
+        def on_confirm(result: bool | None) -> None:
             if result:
                 self.app.call_later(self._do_remove, image_id)
 

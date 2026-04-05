@@ -73,7 +73,7 @@ class Connection:
         try:
             resp = await self.client.get("/_ping")
             return resp.status_code == 200
-        except (httpx.ConnectError, httpx.TimeoutException, OSError):
+        except httpx.ConnectError, httpx.TimeoutException, OSError:
             return False
 
 

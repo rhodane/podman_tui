@@ -69,9 +69,7 @@ class PruneDialog(ModalScreen[bool]):
             )
             yield Checkbox("Stopped containers", id="prune-containers", value=True)
             yield Checkbox("Dangling images (untagged)", id="prune-images", value=True)
-            yield Checkbox(
-                "All unused images (not just dangling)", id="prune-all-images"
-            )
+            yield Checkbox("All unused images (not just dangling)", id="prune-all-images")
             yield Checkbox("Unused volumes", id="prune-volumes")
             yield Checkbox("Unused networks", id="prune-networks", value=True)
             yield Label("", id="prune-result")
@@ -95,10 +93,15 @@ class PruneDialog(ModalScreen[bool]):
         prune_volumes = self.query_one("#prune-volumes", Checkbox).value
         prune_networks = self.query_one("#prune-networks", Checkbox).value
 
-        if not any([
-            prune_containers, prune_images, prune_all_images,
-            prune_volumes, prune_networks,
-        ]):
+        if not any(
+            [
+                prune_containers,
+                prune_images,
+                prune_all_images,
+                prune_volumes,
+                prune_networks,
+            ]
+        ):
             self.app.notify("Nothing selected to prune", severity="warning")
             return
 
@@ -123,8 +126,12 @@ class PruneDialog(ModalScreen[bool]):
             if isinstance(result, dict):
                 reclaimed = result.get("ReclaimedSpace", 0)
                 # Also sum up from individual sections
-                for section in ("ContainerPruneReports", "ImagePruneReports",
-                                "VolumePruneReports", "NetworkPruneReports"):
+                for section in (
+                    "ContainerPruneReports",
+                    "ImagePruneReports",
+                    "VolumePruneReports",
+                    "NetworkPruneReports",
+                ):
                     reports = result.get(section, [])
                     if isinstance(reports, list):
                         for r in reports:

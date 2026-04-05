@@ -53,9 +53,7 @@ class CLIFallback:
         if proc.returncode != 0:
             assert proc.stderr is not None
             stderr = await proc.stderr.read()
-            raise RuntimeError(
-                f"{self._binary} {' '.join(args)} failed: {stderr.decode()}"
-            )
+            raise RuntimeError(f"{self._binary} {' '.join(args)} failed: {stderr.decode()}")
 
     async def build_image(
         self,

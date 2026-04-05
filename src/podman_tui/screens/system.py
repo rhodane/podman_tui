@@ -87,44 +87,57 @@ class SystemScreen(Widget):
 
             # Runtime info
             await content.mount(Label("Runtime", classes="section-title"))
-            await content.mount(Label(
-                f"Type: {info.runtime_type}   "
-                f"Version: {info.runtime_version}",
-                classes="info-line",
-            ))
-            await content.mount(Label(
-                f"OS: {info.os}   Kernel: {info.kernel}   Arch: {info.arch}",
-                classes="info-line",
-            ))
-            await content.mount(Label(
-                f"Storage driver: {info.storage_driver}",
-                classes="info-line",
-            ))
-            await content.mount(Label(
-                f"Root: {info.root_dir}",
-                classes="info-line",
-            ))
-            if info.registries:
-                await content.mount(Label(
-                    f"Registries: {', '.join(info.registries)}",
+            await content.mount(
+                Label(
+                    f"Type: {info.runtime_type}   Version: {info.runtime_version}",
                     classes="info-line",
-                ))
+                )
+            )
+            await content.mount(
+                Label(
+                    f"OS: {info.os}   Kernel: {info.kernel}   Arch: {info.arch}",
+                    classes="info-line",
+                )
+            )
+            await content.mount(
+                Label(
+                    f"Storage driver: {info.storage_driver}",
+                    classes="info-line",
+                )
+            )
+            await content.mount(
+                Label(
+                    f"Root: {info.root_dir}",
+                    classes="info-line",
+                )
+            )
+            if info.registries:
+                await content.mount(
+                    Label(
+                        f"Registries: {', '.join(info.registries)}",
+                        classes="info-line",
+                    )
+                )
 
             # Resource counts
             rc = info.resource_counts
             await content.mount(Label("Resources", classes="section-title"))
-            await content.mount(Label(
-                f"Containers: {rc.containers_total} "
-                f"({rc.containers_running} running, {rc.containers_stopped} stopped)",
-                classes="info-line",
-            ))
-            await content.mount(Label(
-                f"Images: {rc.images}   "
-                f"Volumes: {rc.volumes}   "
-                f"Networks: {rc.networks}   "
-                f"Pods: {rc.pods}",
-                classes="info-line",
-            ))
+            await content.mount(
+                Label(
+                    f"Containers: {rc.containers_total} "
+                    f"({rc.containers_running} running, {rc.containers_stopped} stopped)",
+                    classes="info-line",
+                )
+            )
+            await content.mount(
+                Label(
+                    f"Images: {rc.images}   "
+                    f"Volumes: {rc.volumes}   "
+                    f"Networks: {rc.networks}   "
+                    f"Pods: {rc.pods}",
+                    classes="info-line",
+                )
+            )
 
             # Disk usage
             await content.mount(Label("Disk Usage", classes="section-title"))
@@ -134,32 +147,37 @@ class SystemScreen(Widget):
                 if images_du:
                     total = sum(i.get("Size", 0) for i in images_du)
                     reclaimable = sum(
-                        i.get("Size", 0) for i in images_du
-                        if not i.get("Containers", 0)
+                        i.get("Size", 0) for i in images_du if not i.get("Containers", 0)
                     )
-                    await content.mount(Label(
-                        f"Images: {_format_bytes(total)} total, "
-                        f"{_format_bytes(reclaimable)} reclaimable",
-                        classes="info-line",
-                    ))
+                    await content.mount(
+                        Label(
+                            f"Images: {_format_bytes(total)} total, "
+                            f"{_format_bytes(reclaimable)} reclaimable",
+                            classes="info-line",
+                        )
+                    )
 
                 # Containers
                 containers_du = du.get("Containers", [])
                 if containers_du:
                     total = sum(c.get("RWSize", 0) for c in containers_du)
-                    await content.mount(Label(
-                        f"Containers: {_format_bytes(total)} writable layers",
-                        classes="info-line",
-                    ))
+                    await content.mount(
+                        Label(
+                            f"Containers: {_format_bytes(total)} writable layers",
+                            classes="info-line",
+                        )
+                    )
 
                 # Volumes
                 volumes_du = du.get("Volumes", [])
                 if volumes_du:
                     total = sum(v.get("Size", 0) for v in volumes_du)
-                    await content.mount(Label(
-                        f"Volumes: {_format_bytes(total)} total",
-                        classes="info-line",
-                    ))
+                    await content.mount(
+                        Label(
+                            f"Volumes: {_format_bytes(total)} total",
+                            classes="info-line",
+                        )
+                    )
 
         except Exception as e:
             self.app.notify(f"Error loading system info: {e}", severity="error")

@@ -40,7 +40,7 @@ class TestFormatLayerHistory:
             {
                 "Id": "abc123def456789",
                 "Size": 5 * 1024 * 1024,
-                "CreatedBy": "/bin/sh -c #(nop) CMD [\"/bin/bash\"]",
+                "CreatedBy": '/bin/sh -c #(nop) CMD ["/bin/bash"]',
             }
         ]
         result = format_layer_history(history)

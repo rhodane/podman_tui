@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import asyncio
 import shutil
+from typing import Any
 
 from textual.app import ComposeResult
 from textual.binding import Binding
@@ -67,7 +68,7 @@ class ExecTerminal(Widget):
         Binding("ctrl+d", "close_session", "Close", show=True),
     ]
 
-    def __init__(self, container_id: str, container_name: str = "", **kwargs: object) -> None:
+    def __init__(self, container_id: str, container_name: str = "", **kwargs: Any) -> None:
         super().__init__(**kwargs)
         self._container_id = container_id
         self._container_name = container_name or container_id[:12]
@@ -96,8 +97,7 @@ class ExecTerminal(Widget):
             self._write_output("[Error: No container runtime CLI found]")
             return
         self._write_output(
-            f"Connected to {self._container_name}. "
-            "Type commands below or press Ctrl+D to close."
+            f"Connected to {self._container_name}. Type commands below or press Ctrl+D to close."
         )
         self.query_one("#exec-input", Input).focus()
 
@@ -168,9 +168,7 @@ class ExecTerminal(Widget):
                 break
 
         if not term_cmd:
-            self._write_output(
-                "[No terminal emulator found. Install kitty, alacritty, or xterm.]"
-            )
+            self._write_output("[No terminal emulator found. Install kitty, alacritty, or xterm.]")
             return
 
         exec_cmd = [

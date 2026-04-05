@@ -125,9 +125,7 @@ class BottomPanel(Widget):
         log_viewer = self.query_one("#panel-log-viewer", LogViewer)
         log_viewer.action_clear_log()
         # Use call_later to start streaming after the UI is ready
-        self.call_later(
-            log_viewer.stream_logs, log_iterator, parse_timestamps=parse_timestamps
-        )
+        self.call_later(log_viewer.stream_logs, log_iterator, parse_timestamps=parse_timestamps)
 
     def show_exec(self, container_id: str, container_name: str = "") -> None:
         """Show the panel in exec terminal mode."""
@@ -144,9 +142,7 @@ class BottomPanel(Widget):
             widget.remove()
 
         # Mount new exec terminal
-        exec_terminal = ExecTerminal(
-            container_id, container_name=display_name, id="panel-exec"
-        )
+        exec_terminal = ExecTerminal(container_id, container_name=display_name, id="panel-exec")
         exec_terminal.add_class("active")
         self.mount(exec_terminal)
 

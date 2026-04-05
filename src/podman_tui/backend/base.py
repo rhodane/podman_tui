@@ -7,7 +7,7 @@ Methods are async. Streaming operations return async iterators.
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from collections.abc import AsyncIterator
+from collections.abc import AsyncGenerator
 from enum import StrEnum
 from typing import Any
 
@@ -80,14 +80,14 @@ class RuntimeBackend(ABC):
     async def unpause_container(self, id: str) -> None: ...
 
     @abstractmethod
-    async def logs_container(
+    def logs_container(
         self, id: str, *, follow: bool = False, tail: int | None = None
-    ) -> AsyncIterator[str]: ...
+    ) -> AsyncGenerator[str]: ...
 
     @abstractmethod
-    async def stats_container(
+    def stats_container(
         self, id: str, *, stream: bool = False
-    ) -> AsyncIterator[dict[str, Any]]: ...
+    ) -> AsyncGenerator[dict[str, Any]]: ...
 
     # ── Images ──────────────────────────────────────────────────
 
@@ -98,7 +98,7 @@ class RuntimeBackend(ABC):
     async def inspect_image(self, id: str) -> dict[str, Any]: ...
 
     @abstractmethod
-    async def pull_image(self, reference: str) -> AsyncIterator[dict[str, Any]]:
+    def pull_image(self, reference: str) -> AsyncGenerator[dict[str, Any]]:
         """Pull an image. Yields progress events."""
         ...
 

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import contextlib
+from typing import Any
 
 from textual.app import App, ComposeResult
 from textual.binding import Binding
@@ -41,7 +42,7 @@ class PodmanTUI(App[None]):
     def __init__(
         self,
         config: AppConfig | None = None,
-        **kwargs: object,
+        **kwargs: Any,
     ) -> None:
         super().__init__(**kwargs)
         self.app_config = config or AppConfig()
@@ -92,11 +93,11 @@ class PodmanTUI(App[None]):
                 # Refresh the initial content screen now that backend is ready
                 content = self.query_one("#content-area")
                 if hasattr(content, "refresh_data"):
-                    await content.refresh_data()  # type: ignore[attr-defined]
+                    await content.refresh_data()
                 # Start auto-refresh timer
                 self._refresh_timer = self.set_interval(
                     self.app_config.refresh_interval,
-                    self._auto_refresh,
+                    self._do_auto_refresh,
                 )
                 # Initial count update
                 await self._update_sidebar_counts()
@@ -111,14 +112,14 @@ class PodmanTUI(App[None]):
 
     # ── Auto-refresh ────────────────────────────────────────────
 
-    async def _auto_refresh(self) -> None:
+    async def _do_auto_refresh(self) -> None:
         """Periodically refresh the active content and sidebar counts."""
         if self._backend is None:
             return
         content = self.query_one("#content-area")
         if hasattr(content, "refresh_data"):
             with contextlib.suppress(Exception):
-                await content.refresh_data()  # type: ignore[attr-defined]
+                await content.refresh_data()
         await self._update_sidebar_counts()
 
     async def _update_sidebar_counts(self) -> None:
@@ -149,7 +150,7 @@ class PodmanTUI(App[None]):
         """Refresh the current resource view and sidebar counts."""
         content = self.query_one("#content-area")
         if hasattr(content, "refresh_data"):
-            await content.refresh_data()  # type: ignore[attr-defined]
+            await content.refresh_data()
         await self._update_sidebar_counts()
 
     def action_toggle_bottom_panel(self) -> None:
@@ -166,7 +167,7 @@ class PodmanTUI(App[None]):
         self.push_screen(HelpScreen())
 
     def action_cycle_focus(self) -> None:
-        self.focus_next()
+        self.screen.focus_next()
 
     # ── Sidebar Navigation ──────────────────────────────────────
 

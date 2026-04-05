@@ -86,7 +86,7 @@ class VolumesScreen(Widget):
         if not name:
             return
 
-        def on_confirm(result: bool) -> None:
+        def on_confirm(result: bool | None) -> None:
             if result:
                 self.app.call_later(self._do_remove, name)
 

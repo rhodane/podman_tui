@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 from collections.abc import AsyncIterator
+from typing import Any
 
 from textual.app import ComposeResult
 from textual.binding import Binding
@@ -87,7 +88,7 @@ class LogViewer(Widget):
     class Stopped(Message):
         """Posted when log streaming is stopped."""
 
-    def __init__(self, **kwargs: object) -> None:
+    def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
         self._lines: list[str] = []
         self._timestamps: list[str] = []

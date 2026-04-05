@@ -105,7 +105,7 @@ class StatsBar(Widget):
 
     container_id: reactive[str] = reactive("")
 
-    def __init__(self, **kwargs: object) -> None:
+    def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
         self._stream_task: asyncio.Task[None] | None = None
 

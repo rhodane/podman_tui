@@ -72,7 +72,7 @@ class ResourceTable(Widget):
 
     def compose(self) -> ComposeResult:
         yield SearchBar(id="resource-search-bar")
-        table = DataTable(id="resource-data-table", cursor_type="row")
+        table: DataTable[str] = DataTable(id="resource-data-table", cursor_type="row")
         yield table
         yield Label(self._empty_message, id="empty-message")
 
@@ -101,8 +101,7 @@ class ResourceTable(Widget):
             if query:
                 # Search across all visible column values
                 match = any(
-                    query in str(row.get(col_key, "")).lower()
-                    for col_key, _ in self._columns
+                    query in str(row.get(col_key, "")).lower() for col_key, _ in self._columns
                 )
                 if not match:
                     continue

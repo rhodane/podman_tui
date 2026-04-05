@@ -5,7 +5,7 @@ Communicates with the Podman REST API via Unix socket.
 
 from __future__ import annotations
 
-from collections.abc import AsyncIterator
+from collections.abc import AsyncGenerator
 from datetime import UTC, datetime
 from typing import Any
 
@@ -41,7 +41,7 @@ def _parse_datetime(value: str | int | float | None) -> datetime | None:
     try:
         # Podman returns ISO 8601 timestamps
         return datetime.fromisoformat(value.replace("Z", "+00:00"))
-    except (ValueError, AttributeError):
+    except ValueError, AttributeError:
         return None
 
 
@@ -130,10 +130,7 @@ class PodmanBackend(RuntimeBackend):
                         if isinstance(c.get("Networks"), dict)
                         else []
                     ),
-                    command=[
-                        str(x) for x in (c.get("Command") or [])
-                        if x is not None
-                    ],
+                    command=[str(x) for x in (c.get("Command") or []) if x is not None],
                     pid=c.get("Pid", 0),
                     pod_id=c.get("Pod", ""),
                 )
@@ -141,7 +138,8 @@ class PodmanBackend(RuntimeBackend):
         return containers
 
     async def inspect_container(self, id: str) -> dict[str, Any]:
-        return await self._get(f"/libpod/containers/{id}/json")
+        result: dict[str, Any] = await self._get(f"/libpod/containers/{id}/json")
+        return result
 
     async def create_container(self, config: ContainerCreateConfig) -> str:
         body: dict[str, Any] = {"image": config.image}
@@ -197,8 +195,8 @@ class PodmanBackend(RuntimeBackend):
             body["privileged"] = True
 
         resp = await self._post("/libpod/containers/create", json=body)
-        result = resp.json()
-        return result.get("Id", "")
+        result: dict[str, Any] = resp.json()
+        return str(result.get("Id", ""))
 
     async def remove_container(self, id: str, *, force: bool = False) -> None:
         await self._delete(f"/libpod/containers/{id}", force=str(force).lower())
@@ -220,7 +218,7 @@ class PodmanBackend(RuntimeBackend):
 
     async def logs_container(
         self, id: str, *, follow: bool = False, tail: int | None = None
-    ) -> AsyncIterator[str]:
+    ) -> AsyncGenerator[str]:
         params: dict[str, Any] = {
             "follow": str(follow).lower(),
             "stdout": "true",
@@ -238,7 +236,7 @@ class PodmanBackend(RuntimeBackend):
 
     async def stats_container(
         self, id: str, *, stream: bool = False
-    ) -> AsyncIterator[dict[str, Any]]:
+    ) -> AsyncGenerator[dict[str, Any]]:
         params = {"stream": str(stream).lower()}
         if stream:
             async with self._conn.client.stream(
@@ -274,9 +272,10 @@ class PodmanBackend(RuntimeBackend):
         ]
 
     async def inspect_image(self, id: str) -> dict[str, Any]:
-        return await self._get(f"/libpod/images/{id}/json")
+        result: dict[str, Any] = await self._get(f"/libpod/images/{id}/json")
+        return result
 
-    async def pull_image(self, reference: str) -> AsyncIterator[dict[str, Any]]:
+    async def pull_image(self, reference: str) -> AsyncGenerator[dict[str, Any]]:
         import json
 
         async with self._conn.client.stream(
@@ -294,7 +293,8 @@ class PodmanBackend(RuntimeBackend):
         await self._post(f"/libpod/images/{id}/tag", repo=repo, tag=tag)
 
     async def image_history(self, id: str) -> list[dict[str, Any]]:
-        return await self._get(f"/libpod/images/{id}/history")
+        result: list[dict[str, Any]] = await self._get(f"/libpod/images/{id}/history")
+        return result
 
     # ── Volumes ─────────────────────────────────────────────────
 
@@ -316,7 +316,8 @@ class PodmanBackend(RuntimeBackend):
         ]
 
     async def inspect_volume(self, name: str) -> dict[str, Any]:
-        return await self._get(f"/libpod/volumes/{name}/json")
+        result: dict[str, Any] = await self._get(f"/libpod/volumes/{name}/json")
+        return result
 
     async def create_volume(self, config: VolumeCreateConfig) -> Volume:
         body: dict[str, Any] = {}
@@ -373,7 +374,8 @@ class PodmanBackend(RuntimeBackend):
         return networks
 
     async def inspect_network(self, id: str) -> dict[str, Any]:
-        return await self._get(f"/libpod/networks/{id}/json")
+        result: dict[str, Any] = await self._get(f"/libpod/networks/{id}/json")
+        return result
 
     async def create_network(self, config: NetworkCreateConfig) -> Network:
         body: dict[str, Any] = {"name": config.name}
@@ -457,7 +459,8 @@ class PodmanBackend(RuntimeBackend):
         return pods
 
     async def inspect_pod(self, id: str) -> dict[str, Any]:
-        return await self._get(f"/libpod/pods/{id}/json")
+        result: dict[str, Any] = await self._get(f"/libpod/pods/{id}/json")
+        return result
 
     async def create_pod(self, config: PodCreateConfig) -> str:
         body: dict[str, Any] = {"name": config.name}
@@ -479,8 +482,8 @@ class PodmanBackend(RuntimeBackend):
             body["hostname"] = config.hostname
 
         resp = await self._post("/libpod/pods/create", json=body)
-        result = resp.json()
-        return result.get("Id", "")
+        result: dict[str, Any] = resp.json()
+        return str(result.get("Id", ""))
 
     async def remove_pod(self, id: str, *, force: bool = False) -> None:
         await self._delete(f"/libpod/pods/{id}", force=str(force).lower())
@@ -543,7 +546,9 @@ class PodmanBackend(RuntimeBackend):
         if volumes:
             params["volumes"] = "true"
         resp = await self._post("/libpod/system/prune", **params)
-        return resp.json()
+        result: dict[str, Any] = resp.json()
+        return result
 
     async def disk_usage(self) -> dict[str, Any]:
-        return await self._get("/libpod/system/df")
+        result: dict[str, Any] = await self._get("/libpod/system/df")
+        return result

@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import json
+from collections.abc import AsyncGenerator, AsyncIterator
+from typing import Any
 
 from textual.app import ComposeResult
 from textual.binding import Binding
@@ -85,9 +87,7 @@ class ContainersScreen(Widget):
                     "name": c.name,
                     "image": c.image,
                     "status": c.status,
-                    "created": (
-                        c.created.strftime("%Y-%m-%d %H:%M") if c.created else ""
-                    ),
+                    "created": (c.created.strftime("%Y-%m-%d %H:%M") if c.created else ""),
                     "ports": c.ports_display,
                     "_full_id": c.id,
                     "_name": c.name,
@@ -176,7 +176,7 @@ class ContainersScreen(Widget):
         if not container_id:
             return
 
-        def on_confirm(result: bool) -> None:
+        def on_confirm(result: bool | None) -> None:
             if result:
                 self.app.call_later(self._do_remove, container_id)
 
@@ -238,9 +238,7 @@ class ContainersScreen(Widget):
             start_after = values.get("start_after", "") == "True"
             if start_after:
                 await self.app.backend.start_container(container_id)  # type: ignore[attr-defined]
-                self.app.notify(
-                    f"Container created and started: {container_id[:12]}"
-                )
+                self.app.notify(f"Container created and started: {container_id[:12]}")
             else:
                 self.app.notify(f"Container created: {container_id[:12]}")
             await self.refresh_data()
@@ -297,7 +295,7 @@ class ContainersScreen(Widget):
             self.app.notify(f"Error: {e}", severity="error")
 
     @staticmethod
-    async def _format_stats(stats_iter):  # type: ignore[no-untyped-def]
+    async def _format_stats(stats_iter: AsyncIterator[dict[str, Any]]) -> AsyncGenerator[str]:
         """Convert stats dict stream to formatted string lines."""
         from podman_tui.widgets.stats_bar import _parse_stats
 
