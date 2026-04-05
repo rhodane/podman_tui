@@ -6,6 +6,10 @@ captures output from a non-interactive exec and displays it in a RichLog.
 For fully interactive sessions, it launches an external terminal.
 """
 
+# podman-tui — Terminal UI for managing Podman and Docker containers.
+# Copyright (C) 2025 Beura Childs III <trey.childs@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 from __future__ import annotations
 
 import asyncio
@@ -45,18 +49,21 @@ class ExecTerminal(Widget):
 
     ExecTerminal #exec-input-bar {
         height: 1;
-        dock: bottom;
-        background: $panel;
+        background: $boost;
     }
 
     ExecTerminal #exec-input-bar Input {
         width: 1fr;
+        border: none;
+        height: 1;
+        padding: 0;
+        background: $boost;
     }
 
     ExecTerminal #exec-prompt {
-        width: auto;
+        width: 3;
         color: $success;
-        padding: 0 1;
+        height: 1;
     }
 
     ExecTerminal RichLog {
@@ -79,13 +86,13 @@ class ExecTerminal(Widget):
         with Horizontal(id="exec-toolbar"):
             yield Label(f"Exec: {self._container_name}", id="exec-title")
             yield Label("[Ctrl+D to close]", id="exec-hint")
-        yield RichLog(highlight=True, markup=False, wrap=True, id="exec-output")
         with Horizontal(id="exec-input-bar"):
             yield Label("$", id="exec-prompt")
             yield Input(
                 placeholder="Enter command...",
                 id="exec-input",
             )
+        yield RichLog(highlight=True, markup=False, wrap=True, id="exec-output")
 
     async def on_mount(self) -> None:
         # Detect runtime binary

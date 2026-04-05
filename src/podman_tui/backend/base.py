@@ -4,6 +4,10 @@ All container runtime backends (Podman, Docker) must implement this interface.
 Methods are async. Streaming operations return async iterators.
 """
 
+# podman-tui — Terminal UI for managing Podman and Docker containers.
+# Copyright (C) 2025 Beura Childs III <trey.childs@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 from __future__ import annotations
 
 from abc import ABC, abstractmethod

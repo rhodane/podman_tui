@@ -1,5 +1,9 @@
 """Main Textual application for podman-tui."""
 
+# podman-tui — Terminal UI for managing Podman and Docker containers.
+# Copyright (C) 2025 Beura Childs III <trey.childs@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 from __future__ import annotations
 
 import contextlib
@@ -33,6 +37,7 @@ class PodmanTUI(App[None]):
     BINDINGS = [
         Binding("ctrl+q", "quit", "Quit"),
         Binding("f1", "help", "Help"),
+        Binding("f2", "about", "About"),
         Binding("f5", "refresh", "Refresh"),
         Binding("ctrl+l", "toggle_bottom_panel", "Toggle Log Panel"),
         Binding("ctrl+f", "fullscreen_bottom_panel", "Fullscreen Panel"),
@@ -165,6 +170,11 @@ class PodmanTUI(App[None]):
         from podman_tui.screens.help import HelpScreen
 
         self.push_screen(HelpScreen())
+
+    def action_about(self) -> None:
+        from podman_tui.screens.about import AboutScreen
+
+        self.push_screen(AboutScreen())
 
     def action_cycle_focus(self) -> None:
         self.screen.focus_next()

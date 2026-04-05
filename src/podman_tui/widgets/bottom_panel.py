@@ -1,5 +1,9 @@
 """Collapsible bottom panel for logs, build output, exec, and streaming content."""
 
+# podman-tui — Terminal UI for managing Podman and Docker containers.
+# Copyright (C) 2025 Beura Childs III <trey.childs@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 from __future__ import annotations
 
 from collections.abc import AsyncIterator
@@ -47,11 +51,7 @@ class BottomPanel(Widget):
         padding: 0 2;
     }
 
-    BottomPanel RichLog {
-        height: 1fr;
-    }
-
-    BottomPanel #panel-simple-log {
+    BottomPanel > #panel-simple-log {
         height: 1fr;
     }
 
@@ -81,7 +81,7 @@ class BottomPanel(Widget):
 
     def compose(self) -> ComposeResult:
         yield Label(self.title, id="panel-header")
-        yield RichLog(highlight=True, markup=True, wrap=True, id="panel-simple-log")
+        yield RichLog(highlight=True, markup=False, wrap=True, id="panel-simple-log")
         yield LogViewer(id="panel-log-viewer")
 
     def toggle(self) -> None:
@@ -117,7 +117,7 @@ class BottomPanel(Widget):
         self._set_mode(PanelMode.LOGS)
         self.title = title
         self.query_one("#panel-header", Label).update(
-            f"{title}  [F=Follow  T=Timestamps  Ctrl+S=Search  C=Clear]"
+            f"{title}  \\[F=Follow  T=Timestamps  Ctrl+S=Search  C=Clear]"
         )
         self.is_visible = True
         self._update_classes()

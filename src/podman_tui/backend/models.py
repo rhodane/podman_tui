@@ -4,6 +4,10 @@ These models normalize differences between Podman and Docker API responses
 into a unified representation used throughout the UI.
 """
 
+# podman-tui — Terminal UI for managing Podman and Docker containers.
+# Copyright (C) 2025 Beura Childs III <trey.childs@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 from __future__ import annotations
 
 from datetime import datetime

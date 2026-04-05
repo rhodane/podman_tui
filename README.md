@@ -100,6 +100,7 @@ sudo systemctl start podman.socket
 |-----|--------|
 | Ctrl+Q | Quit |
 | F1 | Help screen |
+| F2 | About / license info |
 | F5 | Refresh current view |
 | Tab | Cycle focus (sidebar / content / panel) |
 | Ctrl+L | Toggle bottom panel |

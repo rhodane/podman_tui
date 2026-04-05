@@ -1,5 +1,9 @@
 """Help screen showing keyboard shortcuts."""
 
+# podman-tui — Terminal UI for managing Podman and Docker containers.
+# Copyright (C) 2025 Beura Childs III <trey.childs@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 from __future__ import annotations
 
 from textual.app import ComposeResult
@@ -13,6 +17,7 @@ HELP_TEXT = """\
 [bold underline]Global[/bold underline]
   Ctrl+Q         Quit
   F1             This help screen
+  F2             About / license info
   F5             Refresh current view
   Tab            Cycle focus (sidebar / content / panel)
   Ctrl+L         Toggle bottom panel
